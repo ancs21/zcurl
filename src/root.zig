@@ -160,6 +160,9 @@ pub const Session = struct {
         // TLS verification — explicitly enforce
         try setopt(handle, c.CURLOPT_SSL_VERIFYPEER, @as(c_long, 1));
         try setopt(handle, c.CURLOPT_SSL_VERIFYHOST, @as(c_long, 2));
+
+        // User-Agent (required by some services, e.g. Phoenix/Arize behind GCP LB)
+        try setopt(handle, c.CURLOPT_USERAGENT, "zcurl/0.1");
     }
 
     pub fn init(allocator: Allocator) SessionError!Session {
@@ -221,10 +224,10 @@ pub const Session = struct {
             .PATCH => try setopt(self.handle, c.CURLOPT_CUSTOMREQUEST, "PATCH"),
         }
 
-        // Body
+        // Body — set size BEFORE fields so libcurl doesn't use strlen() on binary data
         if (opts.body) |body| {
-            try setopt(self.handle, c.CURLOPT_POSTFIELDS, body.ptr);
             try setopt(self.handle, c.CURLOPT_POSTFIELDSIZE, @as(c_long, @intCast(body.len)));
+            try setopt(self.handle, c.CURLOPT_POSTFIELDS, body.ptr);
         }
 
         // Headers — validate against CRLF injection
