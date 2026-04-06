@@ -1,0 +1,11 @@
+.{
+    .name = .zcurl,
+    .version = "0.0.1",
+    .fingerprint = 0x57e4cb22130c247f,
+    .minimum_zig_version = "0.15.0",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
